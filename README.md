@@ -1,6 +1,6 @@
 # ShelfWise-Smart-Iventory-Expiration-Tracker
 CSS3344 Mobile Application Development Group Assignment Sept2026/2027
-Group 8 /b
+Group 8
 CHUA YI HUAN (BCS24090005)
 CHAI CHANG CHUN (BCS24090003)
 REBECCA KONG LEE ZHEN (BCS24090014)
