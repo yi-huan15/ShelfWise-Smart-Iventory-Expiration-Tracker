@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShelfWise Admin Panel</title>
+  <style>
+    :root { --g:#2e7d5b; --g2:#1f5d43; --bg:#f2f6f4; --card:#fff; --tx:#1b2a24; --mut:#6b7c74; --line:#e3ebe7;
+            --red:#c62828; --org:#ef6c00; --blue:#1565c0; --r:16px; --sh:0 2px 10px rgba(20,60,40,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--tx); }
+    h2,h3 { margin:0; } .hidden { display:none !important; }
+    /* header */
+    header { background:linear-gradient(135deg,var(--g),var(--g2)); color:#fff; padding:14px 24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    header .brand { font-size:20px; font-weight:700; letter-spacing:.3px; }
+    header .who { display:flex; align-items:center; gap:10px; font-size:14px; }
+    .badge { padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; background:#fff; color:var(--g2); }
+    nav { background:#fff; padding:0 24px; display:flex; gap:4px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+    nav button { background:none; border:0; padding:14px 16px; font-size:15px; cursor:pointer; color:var(--mut); border-bottom:3px solid transparent; font-weight:600; }
+    nav button.on { color:var(--g2); border-bottom-color:var(--g); }
+    main { max-width:1180px; margin:22px auto; padding:0 16px 40px; }
+    /* cards */
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:20px; }
+    .stat { background:var(--card); border-radius:var(--r); padding:18px; box-shadow:var(--sh); }
+    .stat b { font-size:30px; display:block; } .stat span { color:var(--mut); font-size:13px; }
+    .panel { background:var(--card); border-radius:var(--r); padding:20px; box-shadow:var(--sh); margin-bottom:22px; }
+    .panel-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:14px; }
+    .sub { color:var(--mut); font-size:13px; margin-top:3px; }
+    .incharge { margin:6px 0 14px; font-size:14px; } .incharge .lbl { color:var(--mut); margin-right:6px; }
+    .code { background:#eef7f2; border:1px dashed var(--g); padding:5px 10px; border-radius:10px; font-size:13px; }
+    .code b { letter-spacing:2px; font-size:15px; }
+    /* rounded tables */
+    .tbl { border:1px solid var(--line); border-radius:14px; overflow:auto; background:#fff; }
+    table { width:100%; border-collapse:separate; border-spacing:0; }
+    th { background:#eaf3ee; color:#33463d; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.5px; padding:11px 14px; white-space:nowrap; }
+    td { padding:11px 14px; border-top:1px solid var(--line); font-size:14px; vertical-align:middle; }
+    tbody tr:hover td { background:#f7fbf9; }
+    td.empty { text-align:center; color:var(--mut); padding:22px; }
+    /* pills & buttons */
+    .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .p-super { background:#ede7f6; color:#4527a0; } .p-mgr { background:#e3f2fd; color:var(--blue); } .p-staff { background:#e8f5e9; color:var(--g2); }
+    .p-exp { background:#ffebee; color:var(--red); } .p-soon { background:#fff3e0; color:var(--org); } .p-ok { background:#e8f5e9; color:var(--g2); }
+    button.btn, input, select { font:inherit; font-size:14px; }
+    button.btn { padding:8px 14px; border:0; border-radius:10px; background:var(--g); color:#fff; cursor:pointer; font-weight:600; }
+    button.btn:hover { background:var(--g2); } button.btn.sec { background:#e6efea; color:var(--g2); } button.btn.sec:hover { background:#d6e6de; }
+    button.btn.del { background:#fdecea; color:var(--red); } button.btn.del:hover { background:#f9d3cf; }
+    button.btn.sm { padding:5px 10px; font-size:12px; border-radius:8px; }
+    input, select { padding:9px 11px; border:1px solid #c5d3cc; border-radius:10px; background:#fff; }
+    input:focus, select:focus { outline:2px solid #9fd2b9; border-color:var(--g); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:12px 0 0; }
+    .acts { display:flex; gap:6px; flex-wrap:wrap; }
+    .bar { height:12px; background:var(--g); border-radius:6px; min-width:4px; }
+    .note { background:#fff8e1; border-radius:12px; padding:10px 14px; font-size:13px; color:#6d5300; margin-bottom:16px; }
+    /* login */
+    #login { max-width:380px; margin:90px auto; background:#fff; padding:28px; border-radius:20px; box-shadow:var(--sh); text-align:center; }
+    #login input:not([type="checkbox"]) { width:100%; margin:6px 0; }
+    #login > .btn, #login #saved > .btn, #login #loginForm > .btn { width:100%; margin-top:8px; }
+    .saved-list { display:flex; flex-direction:column; gap:10px; margin:12px 0; }
+    .saved-row { display:flex; flex-direction:column; gap:6px; }
+    .saved-card { display:flex; align-items:center; gap:12px; background:#eef7f2; border-radius:14px; padding:12px 14px; width:100%; border:0; cursor:pointer; text-align:left; color:var(--tx); }
+    .saved-card:hover { background:#e2f1e9; }
+    .saved-card .meta { flex:1; min-width:0; }
+    .saved-card b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .saved-row .forget-link { align-self:flex-end; background:none; border:0; color:var(--red); font-size:12px; font-weight:600; cursor:pointer; padding:0 4px; }
+    .saved-row .forget-link:hover { text-decoration:underline; }
+    .avatar { width:42px; height:42px; border-radius:50%; background:var(--g); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex:0 0 auto; }
+    .remember { display:flex; align-items:center; gap:8px; text-align:left; font-size:13px; color:var(--mut); margin:8px 0 2px; cursor:pointer; }
+    .remember input[type="checkbox"] { width:16px; height:16px; margin:0; flex:0 0 auto; }
+    .err { color:var(--red); font-size:13px; min-height:18px; margin-top:8px; }
+    /* dialog */
+    dialog { border:0; border-radius:18px; padding:22px; width:min(440px,92vw); box-shadow:0 10px 40px rgba(0,0,0,.25); }
+    dialog::backdrop { background:rgba(0,0,0,.35); }
+    dialog label { display:block; font-size:13px; color:var(--mut); margin-top:12px; }
+    dialog input, dialog select { width:100%; margin-top:4px; color:var(--tx); }
+    dialog .row { justify-content:flex-end; margin-top:18px; }
+  </style>
+</head>
+<body>
+
+<div id="login">
+  <h2 style="color:var(--g2)">ShelfWise Admin Panel</h2>
+  <p class="sub">Super Admin and Store Manager access only.</p>
+  <div id="saved" class="hidden">
+    <div id="savedList" class="saved-list"></div>
+    <button class="btn sec" onclick="useOther()">Use another account</button>
+    <button class="btn del" onclick="forgetAllAccounts()">Forget all accounts on this device</button>
+  </div>
+  <div id="loginForm">
+    <label for="em"></label><input id="em" type="email" placeholder="Email" autocomplete="username">
+    <label for="pw"></label><input id="pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <label class="remember"><input type="checkbox" id="rem"><span>Remember me on this device (quick login)</span></label>
+    <button class="btn" onclick="login()">Log in</button>
+    <button class="btn sec hidden" id="backSaved" onclick="showLoginState()">Back to saved accounts</button>
+  </div>
+  <div class="err" id="lerr"></div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="brand">ShelfWise Admin</div>
+    <div class="who"><span id="whoName"></span><span class="badge" id="whoRole"></span><button class="btn sec sm" onclick="logout()">Log out</button></div>
+  </header>
+  <nav id="nav"></nav>
+  <main id="view"></main>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dt"></h3>
+  <div id="df"></div>
+  <div class="err" id="derr"></div>
+  <div class="row"><button class="btn sec" onclick="$('dlg').close()">Cancel</button><button class="btn" onclick="submitForm()">Save</button></div>
+</dialog>
+
+<script>
+  // ===== CONFIG: paste your Supabase values =====
+  const URL_ = 'https://fgcsywpajjpxfcqzhfvs.supabase.co';
+  const KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZnY3N5d3BhampweGZjcXpoZnZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5MjI4NjEsImV4cCI6MjExMDQ5ODg2MX0.-zfGRoYmGfVMNXK7FqqyNu_-_u5TCHOUrXzFLdg5Gwk';
+  // ==============================================
+  const CATS = ['Dairy','Beverages','Bakery','Canned & Packaged','Frozen','Snacks','Fresh Produce','Meat & Seafood','Household','Other'];
+  const UNITS = ['pcs','pack','box','bottle','can','kg','g','L'];
+  const FTYPES = [['food_bank','Food bank / donation'],['recycling','Recycling point'],['disposal','Waste disposal'],['supplier','Supplier']];
+
+  let token = sessionStorage.getItem('tok'), activeRemEmail = null, me = null, tab = null;
+  let D = { stores:[], members:[], profiles:[], products:[], secrets:[], facilities:[] };
+  let stockFilter = '', stockQuery = '';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------- API ----------
+  async function api(method, path, body, extra = {}, retried = false) {
+    const r = await fetch(URL_ + path, { method,
+      headers: { apikey: KEY, Authorization: 'Bearer ' + (token || KEY), 'Content-Type': 'application/json', ...extra },
+      body: body !== undefined ? JSON.stringify(body) : undefined });
+    if (r.status === 401) {
+      const targetEmail = activeRemEmail || (getRemList()[0] && getRemList()[0].email);
+      if (!retried && targetEmail && await refreshSession(targetEmail)) return api(method, path, body, extra, true);
+      logout(); throw new Error('Session expired. Please log in again.');
+    }
+    const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!r.ok) throw new Error((j && (j.message || j.error_description)) || r.statusText);
+    return j;
+  }
+  const rpc = (fn, args) => api('POST', '/rest/v1/rpc/' + fn, args);
+
+  // ---------- auth ----------
+  // "Remember me": only emails and Supabase refresh tokens are kept in this browser
+  // (never passwords). Each refresh token gives a new session for quick login.
+  const REM = 'shelfwise_admin_remember';
+  const normEmail = e => String(e || '').trim().toLowerCase();
+  function getRemList() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(REM));
+      if (Array.isArray(raw)) return raw.filter(x => x && x.email && x.refresh);
+      if (raw && raw.email && raw.refresh) return [raw];
+      return [];
+    } catch (e) { return []; }
+  }
+  const getRem = email => {
+    const list = getRemList();
+    if (!email) return list[0] || null;
+    return list.find(x => normEmail(x.email) === normEmail(email)) || null;
+  };
+  function saveRem(email, refresh) {
+    const key = normEmail(email);
+    const next = [{ email: email.trim(), refresh }, ...getRemList().filter(x => normEmail(x.email) !== key)];
+    localStorage.setItem(REM, JSON.stringify(next));
+  }
+  function removeRem(email) {
+    const key = normEmail(email);
+    const next = getRemList().filter(x => normEmail(x.email) !== key);
+    if (next.length) localStorage.setItem(REM, JSON.stringify(next));
+    else localStorage.removeItem(REM);
+  }
+  function showLoginState(forceForm) {
+    const list = getRemList(), saved = list.length > 0 && !forceForm;
+    $('saved').classList.toggle('hidden', !saved);
+    $('loginForm').classList.toggle('hidden', saved);
+    $('backSaved').classList.toggle('hidden', !(list.length > 0 && forceForm));
+    $('savedList').innerHTML = list.map(r => `
+      <div class="saved-row">
+        <button type="button" class="saved-card" onclick="quickLogin('${esc(r.email)}')">
+          <div class="avatar">${esc(r.email[0].toUpperCase())}</div>
+          <div class="meta">
+            <b>${esc(r.email)}</b>
+            <div class="sub">Saved on this device &middot; Tap to continue</div>
+          </div>
+        </button>
+        <button type="button" class="forget-link" onclick="forgetAccount('${esc(r.email)}')">Forget</button>
+      </div>`).join('');
+    $('lerr').textContent = '';
+  }
+  function useOther() { $('em').value = ''; showLoginState(true); $('pw').focus(); }
+  function forgetAccount(email) {
+    if (normEmail(activeRemEmail) === normEmail(email)) activeRemEmail = null;
+    removeRem(email);
+    showLoginState();
+  }
+  function forgetAllAccounts() {
+    activeRemEmail = null;
+    localStorage.removeItem(REM);
+    showLoginState();
+  }
+  async function refreshSession(email) {
+    const r0 = getRem(email); if (!r0) return false;
+    try {
+      const r = await fetch(URL_ + '/auth/v1/token?grant_type=refresh_token', { method:'POST',
+        headers:{ apikey: KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ refresh_token: r0.refresh }) });
+      if (!r.ok) return false;
+      const j = await r.json();
+      token = j.access_token; sessionStorage.setItem('tok', token);
+      activeRemEmail = r0.email;
+      saveRem(r0.email, j.refresh_token); // tokens rotate
+      return true;
+    } catch (e) { return false; }
+  }
+  async function quickLogin(email) {
+    $('lerr').textContent = '';
+    try {
+      if (!(await refreshSession(email))) {
+        removeRem(email); showLoginState();
+        throw new Error(`Saved login for ${email} expired. Please log in again.`);
+      }
+      await start();
+    } catch (e) { token = null; sessionStorage.removeItem('tok'); $('lerr').textContent = e.message; }
+  }
+  async function login() {
+    $('lerr').textContent = '';
+    try {
+      const used = $('em').value.trim();
+      const r = await fetch(URL_ + '/auth/v1/token?grant_type=password', { method:'POST',
+        headers:{ apikey: KEY, 'Content-Type':'application/json' },
+        body: JSON.stringify({ email: used, password: $('pw').value }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error_description || j.msg || 'Login failed');
+      token = j.access_token; sessionStorage.setItem('tok', token);
+      activeRemEmail = used;
+      await start(j.user.id);
+      $('pw').value = '';
+      if ($('rem').checked) saveRem(used, j.refresh_token);
+      else removeRem(used);
+    } catch (e) { token = null; sessionStorage.removeItem('tok'); $('lerr').textContent = e.message; }
+  }
+  function logout() { sessionStorage.removeItem('tok'); token = null; activeRemEmail = null; me = null; $('app').classList.add('hidden'); $('login').classList.remove('hidden'); showLoginState(); }
+
+  async function start(uid) {
+    if (!uid) { const p = JSON.parse(atob(token.split('.')[1])); uid = p.sub; }
+    const prof = (await api('GET', `/rest/v1/profiles?id=eq.${uid}&select=*`))[0];
+    const mgr = await api('GET', `/rest/v1/store_members?user_id=eq.${uid}&role=eq.manager&select=store_id`);
+    const isSuper = prof && prof.role === 'super_admin';
+    if (!isSuper && !mgr.length) throw new Error('This account is not an administrator.');
+    me = { id: uid, name: prof.full_name || prof.email, isSuper, managed: mgr.map(m => m.store_id) };
+    $('whoName').textContent = me.name; $('whoRole').textContent = isSuper ? 'Super Admin' : 'Store Manager';
+    const tabs = isSuper ? [['overview','Overview'],['stores','Stores & Accounts'],['stock','Stock'],['locations','Locations']]
+                         : [['stores','My Stores & Accounts'],['stock','Stock']];
+    $('nav').innerHTML = tabs.map(t => `<button data-t="${t[0]}">${t[1]}</button>`).join('');
+    $('nav').querySelectorAll('button').forEach(b => b.onclick = () => setTab(b.dataset.t));
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    await reload(); setTab(tabs[0][0]);
+  }
+  function setTab(t) { tab = t; document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); render(); }
+
+  async function reload() {
+    const [stores, members, profiles, products, secrets, facilities] = await Promise.all([
+      api('GET', '/rest/v1/stores?select=*&order=name.asc'),
+      api('GET', '/rest/v1/store_members?select=*'),
+      api('GET', '/rest/v1/profiles?select=*&order=full_name.asc'),
+      api('GET', '/rest/v1/products?select=*&order=expiry_date.asc&limit=5000'),
+      api('GET', '/rest/v1/store_secrets?select=*'),
+      api('GET', '/rest/v1/facilities?select=*&order=name.asc')]);
+    const mine = id => me.isSuper || me.managed.includes(id);
+    D.stores = stores.filter(s => mine(s.id));
+    D.members = members.filter(m => mine(m.store_id));
+    D.products = products.filter(p => mine(p.store_id));
+    D.secrets = secrets.filter(s => mine(s.store_id));
+    D.profiles = profiles; D.facilities = facilities;
+  }
+  async function refresh() { await reload(); render(); }
+
+  // ---------- helpers ----------
+  const prof = id => D.profiles.find(p => p.id === id) || {};
+  const nameOf = p => p.full_name || p.email || '(unknown)';
+  const days = d => Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
+  const storeName = id => (D.stores.find(s => s.id === id) || {}).name || '-';
+  const money = n => 'RM ' + Number(n).toFixed(2);
+  const rolePill = r => r === 'manager' ? '<span class="pill p-mgr">Store Manager</span>' : r === 'super_admin' ? '<span class="pill p-super">Super Admin</span>' : '<span class="pill p-staff">Staff</span>';
+  const statusPill = d => d < 0 ? '<span class="pill p-exp">Expired</span>' : d <= 3 ? `<span class="pill p-soon">${d}d left</span>` : '<span class="pill p-ok">OK</span>';
+  const tbl = (head, rows, cols) => `<div class="tbl"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td class="empty" colspan="${cols || head.length}">Nothing to show yet.</td></tr>`}</tbody></table></div>`;
+
+  function render() {
+    if (tab === 'overview') return renderOverview();
+    if (tab === 'stores') return renderStores();
+    if (tab === 'stock') return renderStock();
+    if (tab === 'locations') return renderLocations();
+  }
+
+  // ---------- Overview (Super Admin) ----------
+  function renderOverview() {
+    const P = D.products, exp = P.filter(p => days(p.expiry_date) < 0), soon = P.filter(p => { const d = days(p.expiry_date); return d >= 0 && d <= 3; });
+    const val = a => a.reduce((s, p) => s + p.quantity * p.unit_cost, 0);
+    const cats = {}; P.forEach(p => cats[p.category] = (cats[p.category] || 0) + 1);
+    const max = Math.max(1, ...Object.values(cats));
+    const rows = D.stores.map(s => {
+      const mgrs = D.members.filter(m => m.store_id === s.id && m.role === 'manager').map(m => esc(nameOf(prof(m.user_id))));
+      const ps = P.filter(p => p.store_id === s.id);
+      return `<tr><td><b>${esc(s.name)}</b></td><td>${mgrs.join(', ') || '<em>none</em>'}</td><td>${D.members.filter(m => m.store_id === s.id).length}</td><td>${ps.length}</td><td>${money(val(ps.filter(p => days(p.expiry_date) < 0)))}</td></tr>`; });
+    $('view').innerHTML = `<div class="cards">
+      <div class="stat"><b>${D.stores.length}</b><span>Stores (outlets)</span></div>
+      <div class="stat"><b>${D.profiles.length}</b><span>Registered accounts</span></div>
+      <div class="stat"><b style="color:var(--blue)">${waitingCount()}</b><span>Accounts without a store</span></div>
+      <div class="stat"><b>${P.length}</b><span>Products tracked</span></div>
+      <div class="stat"><b style="color:var(--org)">${soon.length}</b><span>Expiring within 3 days (${money(val(soon))})</span></div>
+      <div class="stat"><b style="color:var(--red)">${exp.length}</b><span>Expired (${money(val(exp))})</span></div></div>
+      <div class="panel"><h3>Stores at a glance</h3><div style="height:12px"></div>${tbl(['Store','Admin in charge','Accounts','Products','Expired value'], rows)}</div>
+      <div class="panel"><h3>Products by category</h3>${Object.entries(cats).map(([c, n]) =>
+        `<div class="row"><span style="width:160px">${esc(c)}</span><div class="bar" style="width:${n / max * 55}%"></div><span>${n}</span></div>`).join('') || '<p class="sub">No data yet.</p>'}</div>`;
+  }
+
+  // ---------- Stores & Accounts ----------
+  function renderStores() {
+    let h = '';
+    if (me.isSuper) {
+      h += `<div class="row" style="margin:0 0 16px"><button class="btn" onclick="storeForm()">+ New store</button></div>`;
+      const waiting = waitingCount();
+      if (waiting) h += `<div class="note"><b>${waiting}</b> registered account${waiting > 1 ? 's have' : ' has'} not joined a store yet - see "Registered accounts without a store" at the bottom of this page.</div>`;
+    }
+    else h += `<div class="note">You are a Store Manager. You can arrange stock and the staff accounts of your own store(s). Ask the Super Admin to change store details, locations or to appoint another manager.</div>`;
+    D.stores.forEach(s => h += storeCard(s));
+    if (me.isSuper) h += unassignedCard();
+    if (!D.stores.length) h += '<div class="panel">No stores yet.</div>';
+    $('view').innerHTML = h;
+  }
+  function storeCard(s) {
+    const accts = D.members.filter(m => m.store_id === s.id).map(m => ({ m, p: prof(m.user_id) }))
+      .sort((a, b) => (a.m.role === 'manager' ? 0 : 1) - (b.m.role === 'manager' ? 0 : 1));
+    const mgrs = accts.filter(a => a.m.role === 'manager');
+    const code = (D.secrets.find(x => x.store_id === s.id) || {}).join_code;
+    const rows = accts.map(({ m, p }) => {
+      const canEdit = me.isSuper || m.role === 'staff' || p.id === me.id;
+      const canRemove = me.isSuper || (m.role === 'staff' && p.id !== me.id);
+      return `<tr><td><b>${esc(nameOf(p))}</b></td><td>${esc(p.email)}</td><td>${esc(p.phone || '-')}</td><td>${rolePill(m.role)}</td><td><div class="acts">
+        ${canEdit ? `<button class="btn sec sm" onclick="userForm('${p.id}')">Edit details</button>` : ''}
+        ${me.isSuper ? `<button class="btn sec sm" onclick="setRole('${s.id}','${p.id}','${m.role === 'manager' ? 'staff' : 'manager'}')">${m.role === 'manager' ? 'Make staff' : 'Appoint manager'}</button>` : ''}
+        ${canRemove ? `<button class="btn del sm" onclick="removeMember('${s.id}','${p.id}')">Remove</button>` : ''}</div></td></tr>`; });
+    return `<div class="panel">
+      <div class="panel-head"><div><h3>${esc(s.name)}</h3><div class="sub">${esc(s.address || 'No address')}${s.phone ? ' &middot; ' + esc(s.phone) : ''}</div></div>
+        <div class="acts" style="align-items:center">${code ? `<span class="code">Store code <b>${esc(code)}</b></span>` : ''}
+        ${me.isSuper ? `<button class="btn sec sm" onclick="storeForm('${s.id}')">Edit store</button><button class="btn del sm" onclick="delStore('${s.id}')">Delete</button>` : ''}</div></div>
+      ${me.isSuper ? `<div class="incharge"><span class="lbl">Admin in charge:</span>${mgrs.length ? mgrs.map(a => `<span class="pill p-mgr">${esc(nameOf(a.p))}</span>`).join(' ') : '<em>none appointed yet</em>'}</div>` : ''}
+      ${tbl(['Account','Email','Phone','Role','Actions'], rows)}
+      <div class="row"><input id="add-${s.id}" type="email" placeholder="Registered email to add" style="min-width:240px">
+        <select id="addrole-${s.id}"><option value="staff">Staff</option>${me.isSuper ? '<option value="manager">Store Manager</option>' : ''}</select>
+        <button class="btn" onclick="addMember('${s.id}')">Add account</button></div></div>`;
+  }
+  function waitingCount() { const a = new Set(D.members.map(m => m.user_id)); return D.profiles.filter(p => p.role === 'member' && !a.has(p.id)).length; }
+  function unassignedCard() {
+    const assigned = new Set(D.members.map(m => m.user_id));
+    const rows = D.profiles.filter(p => p.role === 'member' && !assigned.has(p.id)).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).map(p =>
+      `<tr><td><b>${esc(nameOf(p))}</b></td><td>${esc(p.email)}</td><td>${esc(p.phone || '-')}</td><td>${esc((p.created_at || '').slice(0, 10))}</td><td><div class="acts">
+        <select id="un-${p.id}">${D.stores.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+        <button class="btn sec sm" onclick="assignUser('${p.id}')">Assign as staff</button>
+        <button class="btn sec sm" onclick="userForm('${p.id}')">Edit details</button></div></td></tr>`);
+    const supers = D.profiles.filter(p => p.role === 'super_admin').map(p => `<span class="pill p-super">${esc(nameOf(p))}</span>`).join(' ');
+    return `<div class="panel"><h3>Registered accounts without a store</h3><div class="sub" style="margin-bottom:12px">Accounts that skipped joining a store appear here. They leave this list when they enter a store code in the app or when you assign them.</div>
+      ${tbl(['Account','Email','Phone','Registered','Assign to store'], rows)}<div class="incharge" style="margin-top:16px"><span class="lbl">Super Admins:</span>${supers}</div></div>`;
+  }
+
+  // ---------- Stock ----------
+  function renderStock() {
+    const q = stockQuery.toLowerCase();
+    const rows = D.products.filter(p => (!stockFilter || p.store_id === stockFilter) && (p.name + p.category + (p.barcode || '')).toLowerCase().includes(q)).map(p => {
+      const d = days(p.expiry_date);
+      return `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.barcode || '-')}</td><td>${esc(storeName(p.store_id))}</td><td>${esc(p.category)}</td><td>${p.quantity} ${esc(p.unit)}</td><td>${money(p.unit_cost)}</td><td>${esc(p.expiry_date)}</td><td>${statusPill(d)}</td>
+      <td><div class="acts"><button class="btn sec sm" onclick="productForm('${p.id}')">Edit</button><button class="btn del sm" onclick="delProduct('${p.id}')">Delete</button></div></td></tr>`; });
+    $('view').innerHTML = `<div class="panel"><div class="panel-head"><h3>Stock</h3><button class="btn" onclick="productForm()">+ Add product</button></div>
+      <div class="row" style="margin:0 0 14px"><select id="sf" onchange="stockFilter=this.value;render()"><option value="">All stores</option>${D.stores.map(s => `<option value="${s.id}" ${s.id === stockFilter ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+      <input id="sq" placeholder="Search product, barcode or category" value="${esc(stockQuery)}" oninput="stockQuery=this.value;renderStockRows()"></div>
+      <div id="srows">${tbl(['Product','Barcode','Store','Category','Qty','Cost / unit','Expiry','Status','Actions'], rows)}</div></div>`;
+  }
+  function renderStockRows() { const keep = $('sq'); const pos = keep.selectionStart; renderStock(); const n = $('sq'); n.focus(); n.setSelectionRange(pos, pos); }
+
+  // ---------- Locations (Super Admin only) ----------
+  function renderLocations() {
+    if (!me.isSuper) { $('view').innerHTML = '<div class="panel">Only a Super Admin can edit locations.</div>'; return; }
+    const rows = D.facilities.map(f => `<tr><td><b>${esc(f.name)}</b></td><td>${esc((FTYPES.find(t => t[0] === f.type) || [])[1] || f.type)}</td><td>${esc(f.address)}</td><td>${f.lat}, ${f.lng}</td><td>${esc(f.phone || '-')}</td>
+      <td><div class="acts"><button class="btn sec sm" onclick="facForm('${f.id}')">Edit</button><button class="btn del sm" onclick="delFac('${f.id}')">Delete</button></div></td></tr>`);
+    $('view').innerHTML = `<div class="panel"><div class="panel-head"><div><h3>Locations</h3><div class="sub">Food banks, recycling points, disposal centres and suppliers shown in the app's "Nearby" screen.</div></div>
+      <button class="btn" onclick="facForm()">+ Add location</button></div>${tbl(['Name','Type','Address','Latitude, Longitude','Phone','Actions'], rows)}</div>`;
+  }
+
+  // ---------- generic form dialog ----------
+  let curFields = [], saveFn = null;
+  function openForm(title, fields, onSave) {
+    curFields = fields; saveFn = onSave; $('dt').textContent = title; $('derr').textContent = '';
+    $('df').innerHTML = fields.map(f => `<label>${esc(f.label)}${f.type === 'select'
+      ? `<select id="f_${f.id}">${f.options.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(f.value) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`
+      : `<input id="f_${f.id}" type="${f.type || 'text'}" value="${esc(f.value ?? '')}" ${f.readonly ? 'readonly style="background:#f0f3f2"' : ''} ${f.step ? `step="${f.step}"` : ''}>`}</label>`).join('');
+    $('dlg').showModal();
+  }
+  async function submitForm() {
+    try { const v = {}; curFields.forEach(f => v[f.id] = $('f_' + f.id).value.trim()); await saveFn(v); $('dlg').close(); await refresh(); }
+    catch (e) { $('derr').textContent = e.message; }
+  }
+  const need = (c, m) => { if (!c) throw new Error(m); };
+  const phoneOk = v => !v || /^[0-9+\-\s]{7,15}$/.test(v);
+
+  // ---------- actions ----------
+  function userForm(id) {
+    const p = prof(id);
+    openForm('Edit account details', [
+      { id:'name', label:'Full name', value:p.full_name }, { id:'phone', label:'Phone', value:p.phone },
+      { id:'email', label:'Email (cannot be changed)', value:p.email, readonly:true }],
+      async v => { need(v.name.length >= 2, 'Enter a name'); need(phoneOk(v.phone), 'Enter a valid phone number');
+        await api('PATCH', `/rest/v1/profiles?id=eq.${id}`, { full_name: v.name, phone: v.phone || null }, { Prefer:'return=minimal' }); });
+  }
+  function storeForm(id) {
+    const s = D.stores.find(x => x.id === id) || {};
+    openForm(id ? 'Edit store' : 'New store', [
+      { id:'name', label:'Store name (e.g. Kedai Ali - Sibu Branch)', value:s.name }, { id:'address', label:'Address', value:s.address }, { id:'phone', label:'Phone', value:s.phone }],
+      async v => { need(v.name.length >= 2, 'Enter a store name'); need(phoneOk(v.phone), 'Enter a valid phone number');
+        const b = { name: v.name, address: v.address, phone: v.phone || null };
+        if (id) await api('PATCH', `/rest/v1/stores?id=eq.${id}`, b, { Prefer:'return=minimal' });
+        else await api('POST', '/rest/v1/stores', b, { Prefer:'return=minimal' }); });
+  }
+  async function delStore(id) { if (!confirm('Delete this store and ALL its stock? This cannot be undone.')) return; try { await api('DELETE', `/rest/v1/stores?id=eq.${id}`); await refresh(); } catch (e) { alert(e.message); } }
+  async function addMember(sid) {
+    const email = $('add-' + sid).value.trim(); if (!email) return alert('Enter an email address.');
+    try { await rpc('add_member_by_email', { p_store: sid, p_email: email, p_role: $('addrole-' + sid).value }); await refresh(); } catch (e) { alert(e.message); }
+  }
+  async function assignUser(uid) { try { await rpc('add_member_by_email', { p_store: $('un-' + uid).value, p_email: prof(uid).email, p_role: 'staff' }); await refresh(); } catch (e) { alert(e.message); } }
+  async function setRole(sid, uid, role) {
+    if (!confirm(role === 'manager' ? 'Appoint this person as Store Manager of this store?' : 'Change this Store Manager to Staff?')) return;
+    try { await api('PATCH', `/rest/v1/store_members?store_id=eq.${sid}&user_id=eq.${uid}`, { role }, { Prefer:'return=minimal' }); await refresh(); } catch (e) { alert(e.message); }
+  }
+  async function removeMember(sid, uid) { if (!confirm('Remove this account from the store?')) return; try { await api('DELETE', `/rest/v1/store_members?store_id=eq.${sid}&user_id=eq.${uid}`); await refresh(); } catch (e) { alert(e.message); } }
+
+  function productForm(id) {
+    const p = D.products.find(x => x.id === id) || {};
+    if (!id && !D.stores.length) return alert('No store available.');
+    openForm(id ? 'Edit product' : 'Add product', [
+      ...(id ? [] : [{ id:'store', label:'Store', type:'select', options: D.stores.map(s => [s.id, s.name]), value: stockFilter || D.stores[0].id }]),
+      { id:'name', label:'Product name', value:p.name }, { id:'barcode', label:'Barcode (optional)', value:p.barcode }, { id:'category', label:'Category', type:'select', options: CATS.map(c => [c, c]), value:p.category || 'Other' },
+      { id:'qty', label:'Quantity', type:'number', value: p.quantity ?? '' }, { id:'unit', label:'Unit', type:'select', options: UNITS.map(u => [u, u]), value:p.unit || 'pcs' },
+      { id:'cost', label:'Cost per unit (RM)', type:'number', step:'0.01', value: p.unit_cost ?? '' }, { id:'expiry', label:'Expiry date', type:'date', value:p.expiry_date },
+      { id:'notes', label:'Notes', value:p.notes }],
+      async v => { need(v.name.length >= 2, 'Enter a product name'); need(/^\d+$/.test(v.qty), 'Quantity must be a whole number (0 or more)');
+        need(v.cost === '' || Number(v.cost) >= 0, 'Cost must be 0 or more'); need(v.expiry, 'Select an expiry date');
+        const b = { name:v.name, category:v.category, quantity:+v.qty, unit:v.unit, unit_cost: v.cost === '' ? 0 : +v.cost, expiry_date:v.expiry, barcode: v.barcode || null, notes:v.notes || null, updated_at:new Date().toISOString() };
+        if (id) await api('PATCH', `/rest/v1/products?id=eq.${id}`, b, { Prefer:'return=minimal' });
+        else await api('POST', '/rest/v1/products', { ...b, store_id: v.store }, { Prefer:'return=minimal' }); });
+  }
+  async function delProduct(id) { if (!confirm('Delete this product?')) return; try { await api('DELETE', `/rest/v1/products?id=eq.${id}`); await refresh(); } catch (e) { alert(e.message); } }
+
+  function facForm(id) {
+    const f = D.facilities.find(x => x.id === id) || {};
+    openForm(id ? 'Edit location' : 'Add location', [
+      { id:'name', label:'Name', value:f.name }, { id:'type', label:'Type', type:'select', options:FTYPES, value:f.type || 'food_bank' },
+      { id:'address', label:'Address', value:f.address }, { id:'lat', label:'Latitude (-90 to 90)', value:f.lat }, { id:'lng', label:'Longitude (-180 to 180)', value:f.lng }, { id:'phone', label:'Phone', value:f.phone }],
+      async v => { const lat = parseFloat(v.lat), lng = parseFloat(v.lng);
+        need(v.name.length >= 2, 'Enter a name'); need(!isNaN(lat) && lat >= -90 && lat <= 90, 'Latitude must be between -90 and 90');
+        need(!isNaN(lng) && lng >= -180 && lng <= 180, 'Longitude must be between -180 and 180'); need(phoneOk(v.phone), 'Enter a valid phone number');
+        const b = { name:v.name, type:v.type, address:v.address, lat, lng, phone:v.phone || null };
+        if (id) await api('PATCH', `/rest/v1/facilities?id=eq.${id}`, b, { Prefer:'return=minimal' });
+        else await api('POST', '/rest/v1/facilities', b, { Prefer:'return=minimal' }); });
+  }
+  async function delFac(id) { if (!confirm('Delete this location?')) return; try { await api('DELETE', `/rest/v1/facilities?id=eq.${id}`); await refresh(); } catch (e) { alert(e.message); } }
+
+  if (token) start().catch(e => { logout(); $('lerr').textContent = e.message; }); else showLoginState();
+</script>
+</body>
+</html>
